@@ -1,0 +1,173 @@
+/*
+ * Tailwind v4 theme for MSINGI. Values mirror src/tokens.ts (tokens.test.ts fails if they drift).
+ * Import after `@import "tailwindcss";`.
+ */
+@source "./src";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-heading: 'Barlow Semi Condensed', 'Arial Narrow', sans-serif;
+  --font-sans: 'Inter Variable', 'Inter', system-ui, sans-serif;
+
+  --color-charcoal-50: #F4F6F8;
+  --color-charcoal-100: #E6EAEE;
+  --color-charcoal-200: #CBD2DA;
+  --color-charcoal-300: #A7B2BE;
+  --color-charcoal-400: #7D8A98;
+  --color-charcoal-500: #5B6876;
+  --color-charcoal-600: #434F5C;
+  --color-charcoal-700: #2F3A46;
+  --color-charcoal-800: #1F2933;
+  --color-charcoal-900: #151D25;
+  --color-charcoal-950: #0D1318;
+
+  --color-orange-50: #FDF3EC;
+  --color-orange-100: #FBE3D2;
+  --color-orange-200: #F6C3A1;
+  --color-orange-300: #F09D69;
+  --color-orange-400: #E87A3D;
+  --color-orange-500: #DB5C1A;
+  --color-orange-600: #C24E12;
+  --color-orange-700: #A0400F;
+  --color-orange-800: #7E3310;
+  --color-orange-900: #5E2710;
+
+  --color-status-on-track: #1F7A45;
+  --color-status-at-risk: #F5A524;
+  --color-status-delayed: #B42318;
+  --color-status-not-started: #5B6876;
+  --color-status-info: #1D5FD1;
+
+  /* Semantic colours switch with the theme via the variables below. */
+  --color-surface: var(--msingi-surface);
+  --color-surface-sunken: var(--msingi-surface-sunken);
+  --color-surface-raised: var(--msingi-surface-raised);
+  --color-fg: var(--msingi-text);
+  --color-fg-muted: var(--msingi-text-muted);
+  --color-line: var(--msingi-border);
+  --color-action: var(--msingi-action);
+  --color-action-hover: var(--msingi-action-hover);
+  --color-on-action: var(--msingi-on-action);
+  --color-focus: var(--msingi-focus);
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --shadow-1: 0 1px 2px rgba(13,19,24,0.08);
+  --shadow-2: 0 2px 8px rgba(13,19,24,0.12);
+  --shadow-3: 0 8px 24px rgba(13,19,24,0.16);
+}
+
+:root {
+  --msingi-surface: #FFFFFF;
+  --msingi-surface-sunken: #F4F6F8;
+  --msingi-surface-raised: #FFFFFF;
+  --msingi-text: #151D25;
+  --msingi-text-muted: #434F5C;
+  --msingi-border: #CBD2DA;
+  --msingi-action: #C24E12;
+  --msingi-action-hover: #A0400F;
+  --msingi-on-action: #FFFFFF;
+  --msingi-focus: #DB5C1A;
+  color-scheme: light;
+}
+
+.dark {
+  --msingi-surface: #151D25;
+  --msingi-surface-sunken: #0D1318;
+  --msingi-surface-raised: #1F2933;
+  --msingi-text: #F4F6F8;
+  --msingi-text-muted: #A7B2BE;
+  --msingi-border: #2F3A46;
+  --msingi-action: #C24E12;
+  --msingi-action-hover: #A0400F;
+  --msingi-on-action: #FFFFFF;
+  --msingi-focus: #E87A3D;
+  color-scheme: dark;
+}
+
+@layer base {
+  body {
+    background: var(--color-surface);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .tabular { font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+}
+
+/* A 32° stripe taken from the logo beam: dividers, empty states, loaders. */
+@utility beam-divider {
+  height: 4px;
+  background: repeating-linear-gradient(-58deg, var(--color-orange-500) 0 8px, transparent 8px 16px);
+}
+
+/*
+ * Beam pattern and motion. One pattern (the logo beam at 32°), used for: the sign-in panel,
+ * empty states (site tape) and things that cannot proceed (blocked edge).
+ * Motion is short and only marks something happening; the base layer turns it off for reduced motion.
+ */
+@theme {
+  --animate-beam-slide: beam-slide 0.9s linear infinite;
+  --animate-grow-x: grow-x 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-settle: settle 0.4s ease-out 0.45s both;
+  --animate-draw: draw 0.35s ease-out both;
+  --animate-fade-out: fade-out 0.4s ease-in 3.6s both;
+
+  /* One horizontal repeat of a 16px stripe drawn at -58deg, so the slide loops without a jump. */
+  @keyframes beam-slide { to { background-position-x: calc(16px / sin(58deg)); } }
+  @keyframes grow-x { from { transform: scaleX(0); } }
+  @keyframes settle { from { opacity: 0; transform: translateY(-6px); } }
+  @keyframes draw { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+  @keyframes fade-out { to { opacity: 0; } }
+}
+
+/* Faint scaffold hatch for large dark panels (sign-in). Decorative only. */
+@utility beam-hatch {
+  background: repeating-linear-gradient(-58deg, rgb(219 92 26 / 0.07) 0 2px, transparent 2px 28px);
+}
+
+/* Barrier-tape band for empty states. */
+@utility site-tape {
+  height: 10px;
+  background: repeating-linear-gradient(-58deg, var(--color-orange-500) 0 10px, var(--color-charcoal-900) 10px 20px);
+  border-radius: 2px;
+}
+
+/* Striped left edge: this item cannot proceed (blocked work, a stopped day). Pair with a label, never alone. */
+@utility blocked-edge {
+  background-image: repeating-linear-gradient(-58deg, var(--color-status-delayed) 0 6px, transparent 6px 12px);
+  background-size: 6px 100%;
+  background-repeat: no-repeat;
+  padding-left: calc(1rem + 6px);
+}
+
+/* Page-loading bar: the beam stripes slide sideways. */
+@utility beam-loader {
+  height: 4px;
+  background: repeating-linear-gradient(-58deg, var(--color-orange-500) 0 8px, transparent 8px 16px);
+  animation: var(--animate-beam-slide);
+}
+
+/* Lucide icon whose stroke draws itself (the approve tick). */
+@utility draw-stroke {
+  & path, & polyline { stroke-dasharray: 24; animation: var(--animate-draw); }
+}
+
+/* Mobile navigation drawer slides in from the left; reduced-motion users get it instantly (rule above). */
+@keyframes drawer-in { from { transform: translateX(-100%); } to { transform: none; } }
+@utility drawer-in { animation: drawer-in 180ms ease-out; }
+/* A table inside a card already has the card's frame. */
+[data-card] .table-frame { border: 0; box-shadow: none; border-radius: 0; background: transparent; }

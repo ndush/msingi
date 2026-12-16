@@ -1,0 +1,28 @@
+# Office web app (apps/web) on Netlify. The app calls /api/v1 on its own origin, so Netlify proxies /api/* to
+# the Spring API (the server sends no CORS headers, so the browser cannot call it directly).
+[build]
+  command = "corepack enable && pnpm install --frozen-lockfile --filter @msingi/web... && pnpm --filter @msingi/web... build"
+  publish = "apps/web/dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# Hosted Spring dev server. ponytail: plain HTTP on the Netlify-to-server hop; switch to https:// once the
+# server has a certificate, and before real users sign in.
+[[redirects]]
+  from = "/api/*"
+  to = "http://137.184.142.102:8077/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

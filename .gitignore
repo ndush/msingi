@@ -1,0 +1,14 @@
+node_modules
+dist
+coverage
+storybook-static
+.turbo
+.expo
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+.idea
+.vscode/*
+!.vscode/extensions.json

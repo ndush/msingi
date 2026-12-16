@@ -1,0 +1,130 @@
+@import 'tailwindcss';
+@import '@msingi/ui/theme.css';
+
+/*
+ * Workspace depth and motion. Decorative only; the theme's reduced-motion rule turns the motion off.
+ */
+
+/* The working area: a faint site-drawing grid, a warm glow from the logo orange at the top, cooler at the foot. */
+@utility site-canvas {
+  background-color: var(--color-surface-sunken);
+  /* Orange glow from the logo, a cool shade opposite, and a fine paper grain over both. */
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(56rem 30rem at 92% -6rem, color-mix(in oklab, var(--color-orange-500) 14%, transparent), transparent 70%),
+    radial-gradient(40rem 26rem at 30% 0%, color-mix(in oklab, var(--color-orange-300) 6%, transparent), transparent 70%),
+    radial-gradient(50rem 30rem at -10% 110%, color-mix(in oklab, var(--color-charcoal-500) 14%, transparent), transparent 70%);
+  background-attachment: fixed;
+}
+
+/* The site drawing behind the pages: faint enough that text on top stays the only thing you read. */
+.site-backdrop { opacity: 0.08; }
+.dark .site-backdrop { opacity: 0.12; }
+.crane-trolley { animation: trolley 16s ease-in-out infinite alternate; }
+.crane-load { transform-box: fill-box; transform-origin: top center; animation: sway 4s ease-in-out infinite alternate; }
+@keyframes trolley { from { transform: translateX(-150px); } to { transform: translateX(120px); } }
+@keyframes sway { from { transform: rotate(-1.2deg); } to { transform: rotate(1.2deg); } }
+
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+@keyframes fade-in { from { opacity: 0; } }
+
+/* Each page eases in when you arrive; its cards follow one after another. */
+@utility page-enter {
+  animation: rise 280ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  & [data-card] { animation: rise 360ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  & [data-card]:nth-of-type(2) { animation-delay: 50ms; }
+  & [data-card]:nth-of-type(3) { animation-delay: 100ms; }
+  & [data-card]:nth-of-type(4) { animation-delay: 150ms; }
+  & [data-card]:nth-of-type(n + 5) { animation-delay: 200ms; }
+}
+
+/* Cards lift a little under the pointer. */
+[data-card] { transition: box-shadow 200ms ease, transform 200ms ease, border-color 200ms ease; }
+[data-card]:hover { box-shadow: var(--shadow-2); border-color: color-mix(in oklab, var(--color-orange-500) 25%, var(--color-line)); }
+
+/* Dialogs rise in over a fading backdrop. */
+dialog[open] { animation: dialog-in 200ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+dialog[open]::backdrop { animation: fade-in 200ms ease-out; }
+
+/* Table rows and buttons respond smoothly instead of snapping. In the base layer, so a utility on the element still wins. */
+@layer base {
+  tbody tr { transition: background-color 150ms ease; }
+  button, a { transition-property: color, background-color, border-color, box-shadow, transform; transition-duration: 150ms; }
+  button:active:not(:disabled) { transform: translateY(1px); }
+}
+
+/* Sidebar brand: a lit tile for the mark, a warm wash at the top of the rail, and a beam rule with a travelling glint. */
+@utility brand-tile {
+  background: linear-gradient(145deg, var(--color-charcoal-700), var(--color-charcoal-900));
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 12%, transparent),
+    0 0 0 1px color-mix(in oklab, var(--color-orange-500) 35%, transparent),
+    0 6px 18px -6px color-mix(in oklab, var(--color-orange-500) 55%, transparent);
+}
+@utility sidebar-glow {
+  background-image: radial-gradient(18rem 12rem at 0% 0%, color-mix(in oklab, var(--color-orange-500) 16%, transparent), transparent 70%);
+}
+@utility beam-rule {
+  height: 2px;
+  border-radius: 2px;
+  background:
+    linear-gradient(90deg, transparent, color-mix(in oklab, white 85%, transparent), transparent) -40% 0 / 40% 100% no-repeat,
+    linear-gradient(90deg, var(--color-orange-500), color-mix(in oklab, var(--color-orange-500) 35%, transparent) 70%, transparent);
+  animation: glint 6s ease-in-out 1s infinite;
+}
+@keyframes glint { 0%, 70% { background-position: -40% 0, 0 0; } 100% { background-position: 140% 0, 0 0; } }
+
+/* Sign-in panel: night sky warming to a sunset glow at the horizon, behind the site skyline. */
+@utility login-sky {
+  background-image:
+    linear-gradient(to top, color-mix(in oklab, var(--color-orange-500) 22%, transparent), transparent 45%),
+    radial-gradient(40rem 20rem at 50% 105%, color-mix(in oklab, var(--color-orange-500) 30%, transparent), transparent 70%);
+}
+
+/* Every dropdown: our own chevron, set in from the edge, instead of the browser's arrow jammed against the border. */
+@layer base {
+  select:not([multiple]):not([size]) {
+    appearance: none;
+    padding-right: 2.25rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%236b7785' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 1rem;
+  }
+}
+
+/*
+ * Phones: each table row becomes a small card. The first column is its title, the rest sit two to a line with
+ * their column name above the value, so nothing hides off the right edge.
+ */
+@media (width < 40rem) {
+  .rtable thead { display: none; }
+  .rtable, .rtable tbody { display: block; }
+  .rtable tr { display: grid; grid-template-columns: 1fr 1fr; gap: 0.625rem 1rem; padding: 0.875rem 1rem; }
+  .rtable td { display: flex; flex-direction: column; align-items: flex-start; gap: 0.125rem; padding: 0; white-space: normal; text-align: left; min-width: 0; }
+  .rtable td::before {
+    content: attr(data-label);
+    font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+    color: var(--color-fg-muted);
+  }
+  .rtable td:first-child { grid-column: 1 / -1; font-size: 1rem; }
+  .rtable td:first-child::before, .rtable td[data-label='']::before { display: none; }
+  .rtable td:empty { display: none; }
+  .table-frame { overflow: visible; }
+}
+
+/* Phones and tablets: the desktop glows are sized for a wide screen and barely show here, so tighter, warmer ones. */
+@media (width < 64rem) {
+  .site-canvas {
+    background-image:
+      radial-gradient(26rem 18rem at 100% -3rem, color-mix(in oklab, var(--color-orange-500) 20%, transparent), transparent 70%),
+      radial-gradient(22rem 16rem at 0% 30%, color-mix(in oklab, var(--color-orange-300) 9%, transparent), transparent 70%),
+      radial-gradient(28rem 20rem at 50% 115%, color-mix(in oklab, var(--color-charcoal-500) 18%, transparent), transparent 70%);
+  }
+  .site-backdrop { opacity: 0.07; }
+}
+
+/* The attention ring draws itself in when the dashboard opens. */
+@keyframes donut-in { from { stroke-dasharray: 0 400; } }
+.donut-seg { animation: donut-in 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }

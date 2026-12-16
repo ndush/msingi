@@ -1,0 +1,791 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "MSINGI: proposed additions to the Spring API",
+    "version": "0.1.0",
+    "description": "Requested by the MSINGI app team on 14 Dec 2026 (docs/SPRING_REQUESTS.md). Names ending in V2 are the existing schema with fields added; nothing existing is removed or renamed. The apps already call these and fall back to today's endpoints while they answer 404. CORS: allow the production web origin(s) from configuration (msingi.cors.allowed-origins), with credentials, methods GET POST PATCH DELETE, and headers Authorization, Content-Type, Idempotency-Key, X-Msingi-CSRF, X-Refresh-Mode."
+  },
+  "paths": {
+    "/api/v1/logs": {
+      "get": {
+        "tags": [
+          "Daily logs"
+        ],
+        "summary": "Logs across every site the caller can see (approval queue)",
+        "description": "Same visibility as GET /sites/{siteId}/logs, across all of the caller's projects. Newest first.",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "DRAFT|SUBMITTED|RETURNED|APPROVED"
+            },
+            "description": "Filter by status"
+          },
+          {
+            "name": "projectId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Only this project"
+          },
+          {
+            "name": "siteId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Only this site"
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "logDate from"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "logDate to"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LogSummaryV2"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/write-offs": {
+      "get": {
+        "tags": [
+          "Stores"
+        ],
+        "summary": "Write-offs across the caller's stores",
+        "description": "Roles: O, PM, SK. Newest first.",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "REQUESTED|APPROVED|REJECTED"
+            },
+            "description": "Filter by status"
+          },
+          {
+            "name": "siteId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Only this site"
+          },
+          {
+            "name": "storeId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Only this store"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WriteOffViewV2"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sites/{siteId}/inspections": {
+      "get": {
+        "tags": [
+          "Quality"
+        ],
+        "summary": "Inspections on one site",
+        "description": "Roles: All. Newest first.",
+        "parameters": [
+          {
+            "name": "siteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InspectionViewV2"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{id}": {
+      "delete": {
+        "tags": [
+          "Organisation"
+        ],
+        "summary": "Delete a project that has no sites",
+        "description": "Roles: O. Writes an audit entry.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "409": {
+            "description": "409: PROJECT_NOT_EMPTY",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/wage-periods/{id}": {
+      "patch": {
+        "tags": [
+          "Wages"
+        ],
+        "summary": "Correct a period's dates",
+        "description": "Roles: O, PM, AC. Only while OPEN or GENERATED. A GENERATED period drops its lines and goes back to OPEN, so it must be generated again. Dates must not overlap another non-cancelled period of the same site.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePeriod"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PeriodView"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "409: INVALID_STATE, PERIOD_OVERLAP",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/wage-periods/{id}/cancel": {
+      "post": {
+        "tags": [
+          "Wages"
+        ],
+        "summary": "Cancel a period before it is submitted",
+        "description": "Roles: O, PM, AC. Only while OPEN or GENERATED. Status becomes CANCELLED; it no longer blocks its dates.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PeriodView"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "409: INVALID_STATE",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/dashboard/portfolio": {
+      "get": {
+        "tags": [
+          "Dashboard"
+        ],
+        "summary": "One card per project the caller can see",
+        "description": "Roles: O, PM. Numbers are calculated from rows, with the same rules as the apps' shared maths: plannedPct is the weighted planned % of activities as of today in the project's time zone; delayed, atRisk and blocked count activity flags; missingLogsToday counts sites with no log dated today.",
+        "parameters": [
+          {
+            "name": "includeClosed",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Include CLOSED and CANCELLED projects"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Portfolio"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/stock": {
+      "get": {
+        "tags": [
+          "Stores"
+        ],
+        "summary": "Stock on hand for every store on the caller's sites",
+        "description": "Roles: All. For the field app after each sync.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StockLine"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Sign in (behaviour change only)",
+        "description": "Phone logins are normalised before they are stored and before they are compared: spaces, dashes and brackets removed; 07XXXXXXXX, 01XXXXXXXX, 2547XXXXXXXX and +2547XXXXXXXX all become +2547XXXXXXXX (same for 2541\u2026). Existing users are migrated once. Email logins are trimmed and lower-cased. Failed attempts count against the normalised login.",
+        "parameters": [
+          {
+            "name": "X-Refresh-Mode",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "cookie"
+              ]
+            },
+            "description": "Browser clients send 'cookie': the refresh token is set as the msingi_refresh cookie (HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth) and left out of the body. Requests that use the cookie must also send X-Msingi-CSRF: 1."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "TokenPair; refreshToken is omitted when X-Refresh-Mode is cookie"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Refresh (behaviour change only)",
+        "description": "With X-Refresh-Mode: cookie the body may be empty: the token is read from the msingi_refresh cookie and the rotated one is set back as the cookie.",
+        "parameters": [
+          {
+            "name": "X-Refresh-Mode",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "cookie"
+              ]
+            },
+            "description": "Browser clients send 'cookie': the refresh token is set as the msingi_refresh cookie (HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth) and left out of the body. Requests that use the cookie must also send X-Msingi-CSRF: 1."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "TokenPair"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Sign out (behaviour change only)",
+        "description": "Also clears the msingi_refresh cookie.",
+        "responses": {
+          "204": {
+            "description": "Signed out"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "LogSummaryV2": {
+        "type": "object",
+        "description": "LogSummary plus the fields a queue needs.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "siteId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "siteName": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "logDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "status": {
+            "type": "string"
+          },
+          "authorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "authorName": {
+            "type": "string"
+          },
+          "amendsLogId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "incidentFlag": {
+            "type": "boolean"
+          },
+          "hoursLost": {
+            "type": "number"
+          },
+          "headcount": {
+            "type": "integer"
+          },
+          "photoCount": {
+            "type": "integer"
+          },
+          "warningCount": {
+            "type": "integer"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "WriteOffViewV2": {
+        "type": "object",
+        "description": "WriteOffView plus names and times.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "storeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "storeName": {
+            "type": "string"
+          },
+          "siteId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "materialId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "materialName": {
+            "type": "string"
+          },
+          "uom": {
+            "type": "string"
+          },
+          "qty": {
+            "type": "number"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "requestedBy": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requestedByName": {
+            "type": "string"
+          },
+          "requestedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "approvedBy": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "decidedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "approvalOverride": {
+            "type": "boolean"
+          }
+        }
+      },
+      "InspectionViewV2": {
+        "type": "object",
+        "description": "InspectionView plus the activity name.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "siteId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "activityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "activityName": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "result": {
+            "type": "string"
+          },
+          "requestedBy": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "inspectedBy": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "inspectedByName": {
+            "type": "string"
+          },
+          "inspectedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "IncidentViewV2": {
+        "type": "object",
+        "description": "Add to IncidentView: its actions.",
+        "properties": {
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActionViewV2"
+            }
+          }
+        }
+      },
+      "ActionViewV2": {
+        "type": "object",
+        "description": "ActionView plus owner name and when it was done.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "actionType": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "ownerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ownerName": {
+            "type": "string"
+          },
+          "dueOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "status": {
+            "type": "string"
+          },
+          "doneAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "LineViewV2": {
+        "type": "object",
+        "description": "Add to LineView: the latest payout.",
+        "properties": {
+          "payoutId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "payoutStatus": {
+            "type": "string",
+            "pattern": "QUEUED|SENT|SUCCEEDED|FAILED|CANCELLED"
+          },
+          "mpesaReceipt": {
+            "type": "string"
+          }
+        }
+      },
+      "UpdateProjectStatus": {
+        "type": "object",
+        "description": "Document these values for UpdateProject.status.",
+        "properties": {
+          "status": {
+            "type": "string",
+            "pattern": "PLANNING|ACTIVE|ON_HOLD|CLOSED|CANCELLED"
+          }
+        }
+      },
+      "UpdatePeriod": {
+        "type": "object",
+        "required": [
+          "periodStart",
+          "periodEnd"
+        ],
+        "properties": {
+          "periodStart": {
+            "type": "string",
+            "format": "date"
+          },
+          "periodEnd": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "Portfolio": {
+        "type": "object",
+        "properties": {
+          "projects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PortfolioCard"
+            }
+          },
+          "attention": {
+            "type": "object",
+            "properties": {
+              "waitingLogs": {
+                "type": "integer"
+              },
+              "openIncidents": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      },
+      "PortfolioCard": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "actualPct": {
+            "type": "number"
+          },
+          "plannedPct": {
+            "type": "number"
+          },
+          "delayed": {
+            "type": "integer"
+          },
+          "atRisk": {
+            "type": "integer"
+          },
+          "blocked": {
+            "type": "integer"
+          },
+          "openIncidents": {
+            "type": "integer"
+          },
+          "waitingLogs": {
+            "type": "integer"
+          },
+          "lostDays30d": {
+            "type": "integer"
+          },
+          "missingLogsToday": {
+            "type": "integer"
+          },
+          "budgetKes": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "StockLine": {
+        "type": "object",
+        "properties": {
+          "storeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "storeName": {
+            "type": "string"
+          },
+          "siteId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "materialId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "uom": {
+            "type": "string"
+          },
+          "qtyOnHand": {
+            "type": "number"
+          },
+          "reorderLevel": {
+            "type": "number"
+          }
+        }
+      }
+    }
+  }
+}
