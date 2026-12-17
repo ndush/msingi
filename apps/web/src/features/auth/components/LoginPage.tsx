@@ -1,5 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { officeLoginSchema, springOfficeLoginSchema, type MessageKey, type OfficeLoginInput } from '@msingi/shared';
+import {
+  officeLoginSchema,
+  springOfficeLoginSchema,
+  type MessageKey,
+  type OfficeLoginInput,
+} from '@msingi/shared';
 import { Button, Logo } from '@msingi/ui';
 import { BadgeCheck, CircleAlert, ClipboardList, LogIn, Wallet, type LucideIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
@@ -10,7 +15,17 @@ import { useLocale, useT } from '../../../lib/i18n';
 import { SiteBackdrop } from '../../shell/components/SiteBackdrop';
 import { useSession } from '../session';
 
-function Field({ id, label, error, children }: { id: string; label: string; error?: string; children: ReactNode }) {
+function Field({
+  id,
+  label,
+  error,
+  children,
+}: {
+  id: string;
+  label: string;
+  error?: string;
+  children: ReactNode;
+}) {
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={id} className="text-sm font-semibold">
@@ -18,7 +33,7 @@ function Field({ id, label, error, children }: { id: string; label: string; erro
       </label>
       {children}
       {error && (
-        <p id={`${id}-error`} role="alert" className="text-sm text-status-delayed dark:text-red-400">
+        <p id={`${id}-error`} role="alert" className="text-sm text-danger-text dark:text-red-400">
           {error}
         </p>
       )}
@@ -26,7 +41,8 @@ function Field({ id, label, error, children }: { id: string; label: string; erro
   );
 }
 
-const inputClass = 'min-h-11 rounded-md border border-line bg-surface px-3 text-base tabular focus-visible:border-orange-500';
+const inputClass =
+  'min-h-11 rounded-md border border-line bg-surface px-3 text-base tabular focus-visible:border-orange-500';
 
 function useLogin() {
   const t = useT();
@@ -53,7 +69,11 @@ function useLogin() {
 function FormError({ text, attempt }: { text: string | null; attempt: number }) {
   if (!text) return null;
   return (
-    <p key={attempt} role="alert" className="flex items-start gap-2 rounded-md border border-status-delayed/50 bg-status-delayed/10 p-3 text-sm font-medium animate-settle">
+    <p
+      key={attempt}
+      role="alert"
+      className="flex items-start gap-2 rounded-md border border-danger/50 bg-danger/10 p-3 text-sm font-medium animate-settle"
+    >
       <CircleAlert size={18} className="mt-px shrink-0 text-status-delayed" aria-hidden="true" />
       {text}
     </p>
@@ -64,20 +84,45 @@ function FormError({ text, attempt }: { text: string | null; attempt: number }) 
 function LoginForm() {
   const t = useT();
   const { submit, formError, needTotp, attempt } = useLogin();
-  const form = useForm<z.input<typeof officeLoginSchema>, unknown, OfficeLoginInput>({ resolver: zodResolver(springOfficeLoginSchema) });
+  const form = useForm<z.input<typeof officeLoginSchema>, unknown, OfficeLoginInput>({
+    resolver: zodResolver(springOfficeLoginSchema),
+  });
   const err = form.formState.errors;
   return (
     <form noValidate className="flex flex-col gap-4" onSubmit={form.handleSubmit(submit)}>
       <Field id="email" label={t('auth.emailOrPhone')} error={err.email?.message}>
-        <input id="email" type="text" autoComplete="username" placeholder={t('auth.loginHint')} className={inputClass} aria-invalid={!!err.email} {...form.register('email')} />
+        <input
+          id="email"
+          type="text"
+          autoComplete="username"
+          placeholder={t('auth.loginHint')}
+          className={inputClass}
+          aria-invalid={!!err.email}
+          {...form.register('email')}
+        />
       </Field>
       <Field id="password" label={t('auth.passwordOrPin')} error={err.password?.message}>
-        <input id="password" type="password" autoComplete="current-password" className={inputClass} aria-invalid={!!err.password} {...form.register('password')} />
+        <input
+          id="password"
+          type="password"
+          autoComplete="current-password"
+          className={inputClass}
+          aria-invalid={!!err.password}
+          {...form.register('password')}
+        />
       </Field>
       {needTotp && (
         <Field id="totp" label={t('auth.totp')} error={err.totp?.message}>
-          {/* eslint-disable-next-line jsx-a11y/no-autofocus -- moving focus to the newly revealed step is the expected flow */}
-          <input id="totp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} autoFocus className={inputClass} {...form.register('totp')} />
+          <input
+            id="totp"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={6}
+            // eslint-disable-next-line jsx-a11y/no-autofocus -- moving focus to the newly revealed step is the expected flow
+            autoFocus
+            className={inputClass}
+            {...form.register('totp')}
+          />
         </Field>
       )}
       <FormError text={formError} attempt={attempt} />
@@ -99,18 +144,28 @@ export function LoginPage() {
   const { locale, setLocale } = useLocale();
   return (
     <main className="grid min-h-screen lg:grid-cols-2">
-      <section aria-hidden="true" className="login-sky relative hidden flex-col items-center justify-center overflow-hidden bg-charcoal-900 px-8 pb-36 lg:flex">
+      <section
+        aria-hidden="true"
+        className="login-sky relative hidden flex-col items-center justify-center overflow-hidden bg-charcoal-900 px-8 pb-36 lg:flex"
+      >
         <div className="beam-hatch absolute inset-0 opacity-50" />
         {/* Dusk over a site: the logo lit from behind, the skyline and the working crane along the bottom. */}
         <div className="absolute top-1/2 left-1/2 size-[34rem] -translate-x-1/2 -translate-y-[60%] rounded-full bg-orange-500/20 blur-3xl" />
-        <Logo variant="stacked" tone="onDark" className="relative z-10 mb-6 h-32 drop-shadow-[0_12px_32px_rgba(0,0,0,0.45)]" />
+        <Logo
+          variant="stacked"
+          tone="onDark"
+          className="relative z-10 mb-6 h-32 drop-shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
+        />
         <div className="relative z-10 mb-6 max-w-sm text-center">
           <p className="font-heading text-3xl font-bold text-white">{t('app.pitch')}</p>
           <p className="mt-2 text-sm leading-relaxed text-charcoal-300">{t('app.pitchBody')}</p>
         </div>
         <ul className="relative z-10 flex w-full max-w-sm flex-col gap-2.5">
           {FEATURES.map(([Icon, title, detail]) => (
-            <li key={title} className="flex items-center gap-3.5 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 backdrop-blur-sm">
+            <li
+              key={title}
+              className="flex items-center gap-3.5 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 backdrop-blur-sm"
+            >
               <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-orange-500/15 text-orange-400 ring-1 ring-orange-500/30">
                 <Icon size={18} aria-hidden="true" />
               </span>
@@ -134,12 +189,21 @@ export function LoginPage() {
           <Logo variant="stacked" tone="onDark" className="h-20 drop-shadow-[0_12px_32px_rgba(0,0,0,0.45)]" />
           <p className="mt-4 font-heading text-2xl font-bold text-white">{t('app.pitch')}</p>
         </div>
-        <div className="page-enter relative z-10 w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-lg sm:p-8 max-lg:shadow-2xl">
+        <div className="page-enter relative z-10 w-full max-w-md rounded-xl border border-line bg-surface p-6 shadow-[var(--shadow-3)] sm:p-8">
+          <p className="label-mono mb-2 flex items-center gap-2 text-fg-muted">
+            <span aria-hidden="true" className="h-3 w-[3px] -skew-x-[32deg] bg-signal" />
+            MSINGI office
+          </p>
           <h1 className="mb-6 text-3xl">{t('auth.signIn')}</h1>
           <LoginForm />
           <div className="mt-8 flex items-center gap-2 text-sm">
             <label htmlFor="locale">{t('auth.language')}</label>
-            <select id="locale" value={locale} onChange={(e) => setLocale(e.target.value as 'en' | 'sw')} className="rounded-sm border border-line bg-surface py-1 pr-8 pl-2">
+            <select
+              id="locale"
+              value={locale}
+              onChange={(e) => setLocale(e.target.value as 'en' | 'sw')}
+              className="rounded-md border border-line-strong bg-surface py-1.5 pr-8 pl-2.5"
+            >
               <option value="en">English</option>
               <option value="sw">Kiswahili</option>
             </select>

@@ -1,6 +1,10 @@
 /*
- * Tailwind v4 theme for MSINGI. Values mirror src/tokens.ts (tokens.test.ts fails if they drift).
- * Import after `@import "tailwindcss";`.
+ * Tailwind v4 theme for MSINGI: the site-office console.
+ * Brand scales and status fills mirror src/tokens.ts (tokens.test.ts fails if they drift); the console roles below
+ * mirror `consoleTheme` in the same file. Import after `@import "tailwindcss";`.
+ *
+ * Colour has jobs: orange = the action (and focus), status colours = state, neutrals = everything else.
+ * Components use role names (bg-surface, text-fg-muted, text-danger), never a raw scale step or hex.
  */
 @source "./src";
 
@@ -9,129 +13,270 @@
 @theme {
   --font-heading: 'Barlow Semi Condensed', 'Arial Narrow', sans-serif;
   --font-sans: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
-  --color-charcoal-50: #F4F6F8;
-  --color-charcoal-100: #E6EAEE;
-  --color-charcoal-200: #CBD2DA;
-  --color-charcoal-300: #A7B2BE;
-  --color-charcoal-400: #7D8A98;
-  --color-charcoal-500: #5B6876;
-  --color-charcoal-600: #434F5C;
-  --color-charcoal-700: #2F3A46;
-  --color-charcoal-800: #1F2933;
-  --color-charcoal-900: #151D25;
-  --color-charcoal-950: #0D1318;
+  /* Brand scales: the logo's charcoal and beam orange. Used by the logo and the rail, not by page content. */
+  --color-charcoal-50: #f4f6f8;
+  --color-charcoal-100: #e6eaee;
+  --color-charcoal-200: #cbd2da;
+  --color-charcoal-300: #a7b2be;
+  --color-charcoal-400: #7d8a98;
+  --color-charcoal-500: #5b6876;
+  --color-charcoal-600: #434f5c;
+  --color-charcoal-700: #2f3a46;
+  --color-charcoal-800: #1f2933;
+  --color-charcoal-900: #151d25;
+  --color-charcoal-950: #0d1318;
 
-  --color-orange-50: #FDF3EC;
-  --color-orange-100: #FBE3D2;
-  --color-orange-200: #F6C3A1;
-  --color-orange-300: #F09D69;
-  --color-orange-400: #E87A3D;
-  --color-orange-500: #DB5C1A;
-  --color-orange-600: #C24E12;
-  --color-orange-700: #A0400F;
-  --color-orange-800: #7E3310;
-  --color-orange-900: #5E2710;
+  --color-orange-50: #fdf3ec;
+  --color-orange-100: #fbe3d2;
+  --color-orange-200: #f6c3a1;
+  --color-orange-300: #f09d69;
+  --color-orange-400: #e87a3d;
+  --color-orange-500: #db5c1a;
+  --color-orange-600: #c24e12;
+  --color-orange-700: #a0400f;
+  --color-orange-800: #7e3310;
+  --color-orange-900: #5e2710;
 
-  --color-status-on-track: #1F7A45;
-  --color-status-at-risk: #F5A524;
-  --color-status-delayed: #B42318;
-  --color-status-not-started: #5B6876;
-  --color-status-info: #1D5FD1;
+  /* Status fills (field app badges). The office app reads the theme-aware roles below instead. */
+  --color-status-on-track: #1f7a45;
+  --color-status-at-risk: #f5a524;
+  --color-status-delayed: #b42318;
+  --color-status-not-started: #5b6876;
+  --color-status-info: #1d5fd1;
 
-  /* Semantic colours switch with the theme via the variables below. */
-  --color-surface: var(--msingi-surface);
-  --color-surface-sunken: var(--msingi-surface-sunken);
-  --color-surface-raised: var(--msingi-surface-raised);
-  --color-fg: var(--msingi-text);
-  --color-fg-muted: var(--msingi-text-muted);
-  --color-line: var(--msingi-border);
+  /* Console roles: switch with the theme through the variables below. */
+  --color-canvas: var(--msingi-canvas);
+  --color-surface: var(--msingi-card);
+  --color-surface-raised: var(--msingi-popover);
+  --color-surface-sunken: var(--msingi-well);
+  --color-hover: var(--msingi-hover);
+  --color-fg: var(--msingi-fg);
+  --color-fg-secondary: var(--msingi-fg-secondary);
+  --color-fg-muted: var(--msingi-fg-muted);
+  --color-fg-faint: var(--msingi-fg-faint);
+  --color-line: var(--msingi-line);
+  --color-line-strong: var(--msingi-line-strong);
+  --color-grid: var(--msingi-grid);
   --color-action: var(--msingi-action);
   --color-action-hover: var(--msingi-action-hover);
   --color-on-action: var(--msingi-on-action);
-  --color-focus: var(--msingi-focus);
+  --color-signal: var(--msingi-signal);
+  --color-accent-text: var(--msingi-accent-text);
+  --color-focus: var(--msingi-signal);
+  --color-ok: var(--msingi-ok);
+  --color-ok-text: var(--msingi-ok-text);
+  --color-warn: var(--msingi-warn);
+  --color-warn-text: var(--msingi-warn-text);
+  --color-danger: var(--msingi-danger);
+  --color-danger-text: var(--msingi-danger-text);
+  --color-info: var(--msingi-info);
+  --color-info-text: var(--msingi-info-text);
+  --color-idle: var(--msingi-idle);
+  --color-idle-text: var(--msingi-idle-text);
+  --color-chart-ink: var(--msingi-chart-ink);
+  --color-chart-soft: var(--msingi-chart-soft);
+
+  /* The navigation rail is charcoal in both themes: the logo's pillars. */
+  --color-rail: #0a0e12;
+  --color-rail-line: #1a222b;
+  --color-rail-hover: #141b22;
+  --color-rail-active: #1b242e;
+  --color-rail-fg: #e9edf1;
+  --color-rail-muted: #8d99a6;
 
   --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
-  --shadow-1: 0 1px 2px rgba(13,19,24,0.08);
-  --shadow-2: 0 2px 8px rgba(13,19,24,0.12);
-  --shadow-3: 0 8px 24px rgba(13,19,24,0.16);
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --shadow-1: var(--msingi-shadow-panel);
+  --shadow-2: var(--msingi-shadow-pop);
+  --shadow-3: var(--msingi-shadow-dialog);
+
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Measured with packages/ui/src/tokens.test.ts: every text role ≥ 4.5:1 on its card. Faint is for units beside a value only. */
 :root {
-  --msingi-surface: #FFFFFF;
-  --msingi-surface-sunken: #F4F6F8;
-  --msingi-surface-raised: #FFFFFF;
-  --msingi-text: #151D25;
-  --msingi-text-muted: #434F5C;
-  --msingi-border: #CBD2DA;
-  --msingi-action: #C24E12;
-  --msingi-action-hover: #A0400F;
-  --msingi-on-action: #FFFFFF;
-  --msingi-focus: #DB5C1A;
   color-scheme: light;
+  --msingi-canvas: #f3f4f1;
+  --msingi-card: #ffffff;
+  --msingi-popover: #ffffff;
+  --msingi-well: #eeefeb;
+  --msingi-hover: rgb(17 23 29 / 0.035);
+  --msingi-fg: #11171d;
+  --msingi-fg-secondary: #45505b;
+  --msingi-fg-muted: #5a6571;
+  --msingi-fg-faint: #7a848e;
+  --msingi-line: #e2e4df;
+  --msingi-line-strong: #c9cdc6;
+  --msingi-grid: #ecede9;
+  --msingi-action: #c24e12;
+  --msingi-action-hover: #a0400f;
+  --msingi-on-action: #ffffff;
+  --msingi-signal: #db5c1a;
+  --msingi-accent-text: #b2470f;
+  --msingi-ok: #1f9d5a;
+  --msingi-ok-text: #167a46;
+  --msingi-warn: #d89200;
+  --msingi-warn-text: #8f5a00;
+  --msingi-danger: #d92d20;
+  --msingi-danger-text: #b42318;
+  --msingi-info: #2f6fe0;
+  --msingi-info-text: #1d5fd1;
+  --msingi-idle: #8a939c;
+  --msingi-idle-text: #5a6571;
+  --msingi-chart-ink: #2f3a46;
+  --msingi-chart-soft: #a7b2be;
+  --msingi-overlay: rgb(13 19 24 / 0.45);
+  --msingi-shadow-panel: 0 1px 2px rgb(17 23 29 / 0.04), 0 8px 24px -16px rgb(17 23 29 / 0.14);
+  --msingi-shadow-pop: 0 1px 2px rgb(17 23 29 / 0.06), 0 12px 32px -12px rgb(17 23 29 / 0.22);
+  --msingi-shadow-dialog: 0 2px 4px rgb(17 23 29 / 0.06), 0 40px 80px -32px rgb(17 23 29 / 0.38);
+
+  /* Pages not yet on the role names keep reading sensible values. */
+  --color-status-on-track: var(--msingi-ok-text);
+  --color-status-at-risk: var(--msingi-warn-text);
+  --color-status-delayed: var(--msingi-danger-text);
+  --color-status-not-started: var(--msingi-idle-text);
+  --color-status-info: var(--msingi-info-text);
 }
 
 .dark {
-  --msingi-surface: #151D25;
-  --msingi-surface-sunken: #0D1318;
-  --msingi-surface-raised: #1F2933;
-  --msingi-text: #F4F6F8;
-  --msingi-text-muted: #A7B2BE;
-  --msingi-border: #2F3A46;
-  --msingi-action: #C24E12;
-  --msingi-action-hover: #A0400F;
-  --msingi-on-action: #FFFFFF;
-  --msingi-focus: #E87A3D;
   color-scheme: dark;
+  --msingi-canvas: #0b0f13;
+  --msingi-card: #11171d;
+  --msingi-popover: #161e25;
+  --msingi-well: #0e1318;
+  --msingi-hover: rgb(255 255 255 / 0.035);
+  --msingi-fg: #f1f3f5;
+  --msingi-fg-secondary: #a4afba;
+  --msingi-fg-muted: #8d99a6;
+  --msingi-fg-faint: #6e7a87;
+  --msingi-line: #1f2831;
+  --msingi-line-strong: #33404c;
+  --msingi-grid: #1a222a;
+  --msingi-action: #c24e12;
+  --msingi-action-hover: #a0400f;
+  --msingi-on-action: #ffffff;
+  --msingi-signal: #e8682a;
+  --msingi-accent-text: #f2894a;
+  --msingi-ok: #3dcb85;
+  --msingi-ok-text: #3dcb85;
+  --msingi-warn: #f2b33d;
+  --msingi-warn-text: #f2b33d;
+  --msingi-danger: #f26b5e;
+  --msingi-danger-text: #f26b5e;
+  --msingi-info: #6fa3ff;
+  --msingi-info-text: #6fa3ff;
+  --msingi-idle: #6e7a87;
+  --msingi-idle-text: #8d99a6;
+  --msingi-chart-ink: #c9d1da;
+  --msingi-chart-soft: #4a5765;
+  --msingi-overlay: rgb(3 5 8 / 0.62);
+  --msingi-shadow-panel: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 12px 32px -20px rgb(0 0 0 / 0.7);
+  --msingi-shadow-pop: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 16px 40px -12px rgb(0 0 0 / 0.75);
+  --msingi-shadow-dialog: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 40px 100px -24px rgb(0 0 0 / 0.85);
 }
 
 @layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+  }
   body {
-    background: var(--color-surface);
+    background: var(--color-canvas);
     color: var(--color-fg);
     font-family: var(--font-sans);
+    font-feature-settings: 'cv11', 'ss01';
   }
-  h1, h2, h3, h4 {
+  h1,
+  h2,
+  h3,
+  h4 {
     font-family: var(--font-heading);
     font-weight: 700;
-    letter-spacing: 0.01em;
+    letter-spacing: -0.005em;
+    line-height: 1.1;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--color-signal) 28%, transparent);
   }
   :focus-visible {
-    outline: 3px solid var(--color-focus);
+    outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
-  .tabular { font-variant-numeric: tabular-nums; }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
-/* A 32° stripe taken from the logo beam: dividers, empty states, loaders. */
+/* Metadata register: eyebrows, table heads, field labels, status labels. */
+@utility label-mono {
+  font-family: var(--font-mono);
+  font-size: 0.65625rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+/* Figures in tables and tiles: mono, tabular. */
+@utility value-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* A 32° stripe taken from the logo beam. */
 @utility beam-divider {
   height: 4px;
   background: repeating-linear-gradient(-58deg, var(--color-orange-500) 0 8px, transparent 8px 16px);
 }
 
-/*
- * Beam pattern and motion. One pattern (the logo beam at 32°), used for: the sign-in panel,
- * empty states (site tape) and things that cannot proceed (blocked edge).
- * Motion is short and only marks something happening; the base layer turns it off for reduced motion.
- */
 @theme {
   --animate-beam-slide: beam-slide 0.9s linear infinite;
-  --animate-grow-x: grow-x 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  --animate-settle: settle 0.4s ease-out 0.45s both;
+  --animate-grow-x: grow-x 0.7s var(--ease-settle) both;
+  --animate-settle: settle 0.45s var(--ease-settle) 0.4s both;
   --animate-draw: draw 0.35s ease-out both;
   --animate-fade-out: fade-out 0.4s ease-in 3.6s both;
 
   /* One horizontal repeat of a 16px stripe drawn at -58deg, so the slide loops without a jump. */
-  @keyframes beam-slide { to { background-position-x: calc(16px / sin(58deg)); } }
-  @keyframes grow-x { from { transform: scaleX(0); } }
-  @keyframes settle { from { opacity: 0; transform: translateY(-6px); } }
-  @keyframes draw { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
-  @keyframes fade-out { to { opacity: 0; } }
+  @keyframes beam-slide {
+    to {
+      background-position-x: calc(16px / sin(58deg));
+    }
+  }
+  @keyframes grow-x {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes settle {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 24;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
 }
 
 /* Faint scaffold hatch for large dark panels (sign-in). Decorative only. */
@@ -141,33 +286,51 @@
 
 /* Barrier-tape band for empty states. */
 @utility site-tape {
-  height: 10px;
-  background: repeating-linear-gradient(-58deg, var(--color-orange-500) 0 10px, var(--color-charcoal-900) 10px 20px);
-  border-radius: 2px;
+  height: 6px;
+  background: repeating-linear-gradient(-58deg, var(--color-signal) 0 8px, transparent 8px 16px);
+  border-radius: 1px;
+  opacity: 0.85;
 }
 
-/* Striped left edge: this item cannot proceed (blocked work, a stopped day). Pair with a label, never alone. */
+/* Hazard edge: this item cannot proceed (blocked work, a stopped day). Pair with a label, never alone. */
 @utility blocked-edge {
-  background-image: repeating-linear-gradient(-58deg, var(--color-status-delayed) 0 6px, transparent 6px 12px);
-  background-size: 6px 100%;
+  background-image: repeating-linear-gradient(-58deg, var(--color-danger) 0 5px, transparent 5px 10px);
+  background-size: 4px 100%;
   background-repeat: no-repeat;
-  padding-left: calc(1rem + 6px);
 }
 
 /* Page-loading bar: the beam stripes slide sideways. */
 @utility beam-loader {
-  height: 4px;
-  background: repeating-linear-gradient(-58deg, var(--color-orange-500) 0 8px, transparent 8px 16px);
+  height: 3px;
+  background: repeating-linear-gradient(-58deg, var(--color-signal) 0 8px, transparent 8px 16px);
   animation: var(--animate-beam-slide);
 }
 
 /* Lucide icon whose stroke draws itself (the approve tick). */
 @utility draw-stroke {
-  & path, & polyline { stroke-dasharray: 24; animation: var(--animate-draw); }
+  & path,
+  & polyline {
+    stroke-dasharray: 24;
+    animation: var(--animate-draw);
+  }
 }
 
 /* Mobile navigation drawer slides in from the left; reduced-motion users get it instantly (rule above). */
-@keyframes drawer-in { from { transform: translateX(-100%); } to { transform: none; } }
-@utility drawer-in { animation: drawer-in 180ms ease-out; }
+@keyframes drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@utility drawer-in {
+  animation: drawer-in 220ms var(--ease-settle);
+}
 /* A table inside a card already has the card's frame. */
-[data-card] .table-frame { border: 0; box-shadow: none; border-radius: 0; background: transparent; }
+[data-card] .table-frame {
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+  background: transparent;
+}

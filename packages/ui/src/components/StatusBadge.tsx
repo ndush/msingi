@@ -1,25 +1,27 @@
-import { CircleCheck, CircleDashed, Info, OctagonAlert, TriangleAlert, type LucideIcon } from 'lucide-react';
 import type { StatusTone } from '../tokens';
 
-const config: Record<StatusTone, { className: string; Icon: LucideIcon }> = {
-  onTrack: { className: 'bg-status-on-track text-white', Icon: CircleCheck },
-  atRisk: { className: 'bg-status-at-risk text-charcoal-900', Icon: TriangleAlert },
-  delayed: { className: 'bg-status-delayed text-white', Icon: OctagonAlert },
-  notStarted: { className: 'bg-status-not-started text-white', Icon: CircleDashed },
-  info: { className: 'bg-status-info text-white', Icon: Info },
+/** Dot colour (the mark) and label colour (the text step, ≥ 4.5:1 in both themes). */
+const config: Record<StatusTone, { dot: string; text: string; ring: string }> = {
+  onTrack: { dot: 'bg-ok', text: 'text-ok-text', ring: 'border-ok/30 bg-ok/8' },
+  atRisk: { dot: 'bg-warn', text: 'text-warn-text', ring: 'border-warn/35 bg-warn/10' },
+  delayed: { dot: 'bg-danger', text: 'text-danger-text', ring: 'border-danger/35 bg-danger/10' },
+  notStarted: { dot: 'bg-idle', text: 'text-idle-text', ring: 'border-line-strong bg-transparent' },
+  info: { dot: 'bg-info', text: 'text-info-text', ring: 'border-info/30 bg-info/8' },
 };
 
 export interface StatusBadgeProps {
   tone: StatusTone;
-  /** Already-translated label. Colour is never used alone: icon + word always. */
+  /** Already-translated label. Colour is never used alone: a dot and a word, always. */
   label: string;
 }
 
 export function StatusBadge({ tone, label }: StatusBadgeProps) {
-  const { className, Icon } = config[tone];
+  const { dot, text, ring } = config[tone];
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-sm px-2 py-0.5 text-xs font-semibold ${className}`}>
-      <Icon aria-hidden="true" size={14} strokeWidth={2.5} />
+    <span
+      className={`label-mono inline-flex h-6 shrink-0 items-center gap-1.5 rounded-sm border px-2 whitespace-nowrap ${ring} ${text}`}
+    >
+      <span aria-hidden="true" className={`size-1.5 rounded-full ${dot}`} />
       {label}
     </span>
   );

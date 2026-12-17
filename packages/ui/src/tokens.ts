@@ -97,3 +97,52 @@ export const elevation = {
 export const touchTarget = { field: 56, office: 40 } as const;
 /** The beam angle from the logo, used for diagonal accents. */
 export const beamAngleDeg = 32;
+
+/**
+ * Office console roles (web). Mirrored in theme.css as `--msingi-*`; tokens.test.ts checks both the mirror and
+ * the contrast of every text role on its card. `fgFaint` is for units beside a value only, never text alone.
+ */
+export const consoleTheme = {
+  light: {
+    canvas: '#F3F4F1',
+    card: '#FFFFFF',
+    well: '#EEEFEB',
+    line: '#E2E4DF',
+    lineStrong: '#C9CDC6',
+    fg: '#11171D',
+    fgSecondary: '#45505B',
+    fgMuted: '#5A6571',
+    fgFaint: '#7A848E',
+    action: '#C24E12',
+    actionHover: '#A0400F',
+    onAction: '#FFFFFF',
+    signal: '#DB5C1A',
+    accentText: '#B2470F',
+    okText: '#167A46',
+    warnText: '#8F5A00',
+    dangerText: '#B42318',
+    infoText: '#1D5FD1',
+    idleText: '#5A6571',
+  },
+  dark: {
+    canvas: '#0B0F13',
+    card: '#11171D',
+    well: '#0E1318',
+    line: '#1F2831',
+    lineStrong: '#33404C',
+    fg: '#F1F3F5',
+    fgSecondary: '#A4AFBA',
+    fgMuted: '#8D99A6',
+    fgFaint: '#6E7A87',
+    action: '#C24E12',
+    actionHover: '#A0400F',
+    onAction: '#FFFFFF',
+    signal: '#E8682A',
+    accentText: '#F2894A',
+    okText: '#3DCB85',
+    warnText: '#F2B33D',
+    dangerText: '#F26B5E',
+    infoText: '#6FA3FF',
+    idleText: '#8D99A6',
+  },
+} as const;

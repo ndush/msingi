@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.1.1",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@fontsource/barlow-semi-condensed": "^5.1.1",
     "@hookform/resolvers": "^3.9.1",
     "@msingi/shared": "workspace:*",
@@ -23,7 +24,6 @@
     "react-dom": "^18.3.1",
     "react-hook-form": "^7.54.1",
     "react-router-dom": "^6.28.0",
-    "recharts": "^3.11.3",
     "zod": "^3.24.1",
     "zustand": "^5.0.2"
   },
