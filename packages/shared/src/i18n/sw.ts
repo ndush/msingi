@@ -4,7 +4,8 @@ import type { MessageKey } from './en.js';
 export const sw: Record<MessageKey, string> = {
   'app.name': 'MSINGI',
   'app.pitch': 'Kila saiti, chini ya udhibiti.',
-  'app.pitchBody': 'MSINGI inaunganisha saiti zako za ujenzi na ofisi: maendeleo, wafanyakazi, vifaa na pesa, hurekodiwa saitini na kuidhinishwa mahali pamoja.',
+  'app.pitchBody':
+    'MSINGI inaunganisha saiti zako za ujenzi na ofisi: maendeleo, wafanyakazi, vifaa na pesa, hurekodiwa saitini na kuidhinishwa mahali pamoja.',
   'app.f1': 'Ripoti za kila siku',
   'app.f1d': 'Hutumwa kutoka saiti, hata bila mtandao',
   'app.f2': 'Idhini',
@@ -41,6 +42,10 @@ export const sw: Record<MessageKey, string> = {
   'nav.documents': 'Nyaraka',
   'nav.reports': 'Ripoti',
   'nav.settings': 'Mipangilio',
+  'nav.group.overview': 'Muhtasari',
+  'nav.group.site': 'Eneo la kazi',
+  'nav.group.control': 'Udhibiti',
+  'nav.group.office': 'Ofisi',
   'status.onTrack': 'Kwa ratiba',
   'status.atRisk': 'Hatarini',
   'status.delayed': 'Imechelewa',
@@ -64,7 +69,8 @@ export const sw: Record<MessageKey, string> = {
   'error.not_assigned': 'Hujapangiwa mradi huu.',
   'error.record_locked': 'Rekodi hii imeidhinishwa na kufungwa. Tengeneza marekebisho badala yake.',
   'error.duplicate_worker': 'Mfanyakazi mwenye nambari hii ya kitambulisho tayari amesajiliwa.',
-  'error.server_unreachable': 'Haiwezekani kufikia seva ya MSINGI. Hakikisha inafanya kazi na iko kwenye mtandao huu, kisha jaribu tena.',
+  'error.server_unreachable':
+    'Haiwezekani kufikia seva ya MSINGI. Hakikisha inafanya kazi na iko kwenye mtandao huu, kisha jaribu tena.',
   'error.internal_error': 'Hitilafu imetokea upande wetu. Kazi yako imehifadhiwa; tafadhali jaribu tena.',
   'error.not_supported': 'Mfumo wa ofisi haupokei aina hii ya ripoti bado. Inabaki kwenye simu hii.',
   'error.offline': 'Hakuna mtandao. Kazi yako imehifadhiwa kwenye simu hii.',
